@@ -1,0 +1,1 @@
+if('IntersectionObserver' in window&&!matchMedia('(prefers-reduced-motion:reduce)').matches){const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('case-reveal');io.unobserve(e.target)}}),{rootMargin:'0px 0px 30px 0px',threshold:.02});document.querySelectorAll('.case-section').forEach(e=>io.observe(e));}
