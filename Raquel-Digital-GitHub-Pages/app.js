@@ -12,28 +12,59 @@ document.addEventListener('keydown', event => {
 document.querySelector('#year').textContent=new Date().getFullYear();
 const emailReady=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(config.email);
 const enquiry = document.querySelector('#enquiry-form');
+const submitEnquiry = enquiry.querySelector('[type="submit"]');
+const enquiryStatus = document.querySelector('#form-status');
+const endpoint = /^https:\/\//i.test(config.enquiryEndpoint || '') ? config.enquiryEndpoint : '';
+const submitLabel = endpoint ? 'Submit project enquiry' : 'Prepare enquiry email';
+
+if (endpoint) enquiry.querySelector('.brief-note').textContent = 'I’ll review your brief and reply by email.';
+
 document.querySelectorAll('[data-enquiry]').forEach(link => link.addEventListener('click', () => {
   enquiry.elements.service.value = link.dataset.enquiry;
 }));
 enquiry.addEventListener('submit', async event => {
   event.preventDefault();
+  if (submitEnquiry.disabled) return;
   const data = new FormData(enquiry);
+  if (endpoint) {
+    submitEnquiry.disabled = true;
+    submitEnquiry.textContent = 'Sending…';
+    enquiryStatus.textContent = 'Sending your project enquiry…';
+    try {
+      const response = await fetch(endpoint, {
+        method: 'POST',
+        headers: {Accept: 'application/json'},
+        body: data,
+        signal: AbortSignal.timeout(15000)
+      });
+      if (!response.ok) throw new Error('Enquiry failed');
+      enquiry.reset();
+      enquiryStatus.textContent = 'Thanks. Your project enquiry was received. I’ll reply by email.';
+    } catch {
+      enquiryStatus.textContent = 'I couldn’t confirm receipt. Your details are still here. Try again or email me directly.';
+    } finally {
+      submitEnquiry.disabled = false;
+      submitEnquiry.textContent = submitLabel;
+    }
+    return;
+  }
+
   const fields = [['Name', 'name'], ['Email', 'email'], ['Website or profile', 'website'], ['Project', 'service'], ['Details', 'message'], ['Investment', 'budget'], ['Target date', 'timing']];
   const brief = fields.filter(([, key]) => data.get(key)?.trim()).map(([label, key]) => `${label}: ${data.get(key).trim()}`).join('\n');
-  const status = document.querySelector('#form-status');
   if (emailReady) {
     location.href = `mailto:${config.email}?subject=${encodeURIComponent('Project enquiry: ' + data.get('service'))}&body=${encodeURIComponent(brief)}`;
-    status.textContent = 'Send the draft from your email app to complete your enquiry.';
+    enquiryStatus.textContent = 'Send the draft from your email app to complete your enquiry.';
     return;
   }
   try {
     await navigator.clipboard.writeText(brief);
-    status.textContent = 'Brief copied. Paste it into an email to send your enquiry.';
+    enquiryStatus.textContent = 'Brief copied. Paste it into an email to send your enquiry.';
   } catch {
-    status.textContent = 'Copy your details into an email to send your enquiry.';
+    enquiryStatus.textContent = 'Copy your details into an email to send your enquiry.';
   }
 });
-
+submitEnquiry.textContent = submitLabel;
+submitEnquiry.disabled = false;
 
 // Restore the trigger when a design preview closes.
 (()=>{
@@ -44,3 +75,87 @@ enquiry.addEventListener('submit', async event => {
  }));
  dialog.querySelector('.dialog-close').addEventListener('click',()=>dialog.close());dialog.addEventListener('close',()=>{document.body.classList.remove('modal-open');previousFocus?.focus();});
 })();
+
+// Play the decorative loop only while the contact card is visible.
+{
+  const water = document.querySelector('.contact-water');
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  let visible = false;
+
+  function syncWater() {
+    if (!visible || reducedMotion.matches) {
+      water.pause();
+      return;
+    }
+    if (!water.hasAttribute('src')) water.src = water.dataset.src;
+    water.play().catch(error => {
+      if (error.name !== 'AbortError') water.removeAttribute('src');
+    });
+  }
+
+  const observer = new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    syncWater();
+  }, {threshold: .05});
+  observer.observe(water.parentElement);
+  reducedMotion.addEventListener('change', syncWater);
+}
+
+// Reserve the full heading while its visual copy follows scroll position.
+{
+  const heading = document.querySelector('#about-title');
+  const preference = matchMedia('(prefers-reduced-motion: reduce)');
+  const text = heading.textContent.trim();
+  const characters = Array.from(text);
+  const original = document.createElement('span');
+  const typed = document.createElement('span');
+  original.textContent = text;
+  original.className = 'about-title-original';
+  typed.className = 'about-title-typed';
+  typed.setAttribute('aria-hidden', 'true');
+  heading.replaceChildren(original, typed);
+  let frame = 0;
+  let nearby = false;
+  let length = -1;
+
+  function update() {
+    frame = 0;
+    const bounds = heading.getBoundingClientRect();
+    const viewport = window.innerHeight;
+    const progress = Math.max(0, Math.min(1, (.92 * viewport - bounds.top) / (.58 * viewport)));
+    const nextLength = Math.floor(progress * characters.length);
+    if (nextLength !== length) {
+      typed.textContent = characters.slice(0, nextLength).join('');
+      length = nextLength;
+    }
+    heading.classList.toggle('typing-complete', length === characters.length);
+    heading.classList.toggle('typing-in-view', bounds.bottom > 0 && bounds.top < viewport);
+  }
+
+  function schedule() {
+    if (nearby && !frame && !preference.matches) frame = requestAnimationFrame(update);
+  }
+
+  const observer = new IntersectionObserver(([entry]) => {
+    nearby = entry.isIntersecting;
+    if (nearby) schedule();
+    else heading.classList.remove('typing-in-view');
+  }, {rootMargin:'100px 0px'});
+  observer.observe(heading);
+
+  function syncPreference() {
+    heading.classList.toggle('is-typing', !preference.matches);
+    if (preference.matches) {
+      cancelAnimationFrame(frame);
+      frame = 0;
+      heading.classList.remove('typing-in-view');
+    } else {
+      update();
+    }
+  }
+
+  window.addEventListener('scroll', schedule, {passive:true});
+  window.addEventListener('resize', schedule);
+  preference.addEventListener('change', syncPreference);
+  syncPreference();
+}

@@ -167,14 +167,25 @@ dialog[open]{animation:dialog-enter .22s cubic-bezier(.2,.7,.3,1)}@keyframes dia
 :root { --ui-out:cubic-bezier(.16,1,.3,1); }
 .hero-graphic h1 { letter-spacing:-.04em; line-height:1.05; }
 .hero-graphic .hero-description { max-width:38ch; line-height:1.6; font-size:clamp(1rem,1.65vw,1.25rem); }
-.hero-contact, .offer a, .contact-layout a { text-decoration:underline; text-underline-offset:.24em; }
+.hero-contact, .contact-layout a { text-decoration:underline; text-underline-offset:.24em; }
 .hero .actions { flex-wrap:wrap; }
-.offer-grid, .contact-layout { display:grid; grid-template-columns:minmax(0,1.2fr) minmax(0,1fr); gap:clamp(1rem,4vw,4rem); }
-.offer { padding:clamp(1.5rem,4vw,3rem); border-radius:1.25rem; border:1px solid #3a1f0f1c; background:#fffaf3; }
+.offer-grid, .contact-layout { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(1rem,4vw,4rem); }
+.offer { display:flex; flex-direction:column; align-items:flex-start; padding:clamp(1.5rem,4vw,3rem); border-radius:1.25rem; border:1px solid #3a1f0f1c; background:#fffaf3; }
 .offer:first-child { background:#f7e9da; }
 .offer h3 { margin:0 0 1rem; font-size:clamp(1.55rem,3vw,2.35rem); letter-spacing:-.035em; }
 .offer p,.contact-layout p { max-width:58ch; line-height:1.6; }
-.offer a { display:inline-block; margin-top:.6rem; }
+.offer p { margin:0 0 .8rem; }
+.offer p:last-of-type { margin-bottom:1.4rem; }
+.offer .offer-cta {
+  display:inline-flex;
+  align-items:center;
+  min-height:44px;
+  margin-top:auto;
+  max-width:100%;
+  text-align:left;
+  line-height:1.3;
+  white-space:normal;
+}
 .contact-layout { grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr); }
 .contact-layout h2 { font-size:clamp(2.5rem,6vw,6rem); line-height:1.05; }
 .brief-row { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1rem; }
@@ -269,3 +280,304 @@ dialog[open] { animation:dialog-enter 220ms var(--ui-out); }
   .portfolio-home .identity-feature-art > :is(img,.art-crop) { transition:transform 150ms var(--ui-out); }
   .portfolio-home .identity-feature-art:hover > :is(img,.art-crop) { transform:scale(1.018); }
 }
+
+/* The hero uses a native CSS cursor and keeps control affordances. */
+@media (hover: hover) and (pointer: fine) {
+  .portfolio-hero { cursor:url('assets/petal-cursor.svg') 8 1, auto; }
+  .portfolio-hero :is(a,button,summary) { cursor:pointer; }
+  .portfolio-hero :is(input,textarea,select,[contenteditable]) { cursor:auto; }
+}
+
+/* A near-even curve makes scroll distance control the reveal predictably. */
+:root { --work-scroll-ease:cubic-bezier(.3,.24,.68,.76); }
+
+.ellis-presentation-cover {
+  display:block;
+  width:100%;
+  aspect-ratio:5/4;
+  height:auto;
+  object-fit:cover;
+  object-position:center 22%;
+}
+
+.portfolio-home .portfolio-hero h1 { text-wrap:balance; }
+.portfolio-home .portfolio-actions { gap:.85rem 1.35rem; }
+.portfolio-home .portfolio-actions > a {
+  display:inline-flex;
+  align-items:center;
+  min-height:44px;
+  font-size:.98rem;
+}
+.portfolio-home .contact-layout form .brief-label { color:inherit; }
+.brief-label small { font-size:.875em; color:#6e5260; }
+.portfolio-home .contact-layout form .button { min-height:44px; }
+@media (max-width:420px) {
+  .portfolio-home .portfolio-hero h1 { font-size:clamp(2.25rem,10.8vw,2.65rem); }
+}
+
+/* The portrait anchors the section while the brand pattern opens behind it. */
+.about-editorial {
+  display:grid;
+  grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);
+  align-items:center;
+  gap:clamp(2rem,7vw,7rem);
+  padding:clamp(3rem,7vw,7rem) max(6%, calc((100% - 86rem) / 2));
+  background:#f5e6d3;
+}
+.about-editorial-copy h2 {
+  margin:0 0 1.3rem;
+  font-size:clamp(2.6rem,5.5vw,5.4rem);
+  line-height:1.05;
+  letter-spacing:-.04em;
+}
+.about-editorial-copy p {
+  max-width:46ch;
+  font-size:1rem;
+  line-height:1.6;
+  margin:1rem 0;
+}
+.about-editorial-copy .about-editorial-lead {
+  max-width:28ch;
+  font-size:clamp(1.25rem,2.25vw,2rem);
+  line-height:1.3;
+  letter-spacing:-.025em;
+}
+.about-editorial-copy a { display:inline-flex; align-items:center; min-height:44px; }
+.about-editorial-portrait {
+  --portrait-radius:clamp(1rem,2vw,1.5rem);
+  position:relative;
+  isolation:isolate;
+  margin:0;
+  min-width:0;
+  padding:0 clamp(2.25rem,6.5vw,5.25rem) clamp(1.5rem,4vw,3.25rem) 0;
+}
+.about-editorial-portrait::before {
+  content:"";
+  position:absolute;
+  inset:8% 0 0 11%;
+  z-index:-1;
+  border-radius:calc(var(--portrait-radius) + .5rem);
+  background:#d65a16 url('assets/pattern.webp') center / cover;
+}
+.about-editorial-portrait img {
+  display:block;
+  width:100%;
+  height:auto;
+  aspect-ratio:4/5;
+  object-fit:cover;
+  object-position:center 33%;
+  border-radius:var(--portrait-radius);
+}
+@keyframes about-pattern-slide {
+  from { transform:translateX(-20%); }
+  to { transform:translateX(0); }
+}
+@supports (animation-timeline:view()) {
+  @media (prefers-reduced-motion:no-preference) {
+    .about-editorial-portrait { view-timeline:--about-portrait block; }
+    .about-editorial-portrait::before {
+      animation:about-pattern-slide auto var(--work-scroll-ease) both;
+      animation-timeline:--about-portrait;
+      animation-range:entry 0% cover 98%;
+    }
+  }
+}
+@media (max-width:760px) {
+  .about-editorial { grid-template-columns:1fr; gap:1.75rem; }
+  .about-editorial-portrait { max-width:32rem; }
+}
+
+/* Alternate the whole project card while leaving its internal layout intact. */
+.portfolio-home .identity-case { overflow:clip; }
+.portfolio-home .identity-feature { --project-offset:-3.75rem; }
+.portfolio-home .sunday-feature { --project-offset:3.75rem; }
+#services-heading { padding-bottom:clamp(1rem,3vw,2.75rem); }
+#services-heading > span { display:inline-block; }
+.offer h3 .offer-mark { display:inline-block; vertical-align:middle; margin-left:.2em; }
+.offer h3 span.offer-mark { font-family:"Apple Color Emoji","Segoe UI Emoji",sans-serif; font-size:.68em; }
+.portfolio-home .faq {
+  grid-template-columns:minmax(0,.72fr) minmax(0,1.28fr);
+  gap:clamp(1.5rem,5vw,5rem);
+  padding-block:clamp(3rem,6vw,6rem);
+}
+.portfolio-home .faq-list summary { line-height:1.45; }
+.portfolio-home .faq-list details p { max-width:62ch; line-height:1.65; font-size:1rem; }
+.portfolio-home .contact::before { content:none; }
+.contact-water {
+  position:absolute;
+  inset:auto 0 0;
+  width:100%;
+  height:clamp(7rem,21vw,16rem);
+  pointer-events:none;
+  mask-image:radial-gradient(ellipse 93% 99% at 90% 100%,#000 40%,transparent 100%);
+}
+.contact-water {
+  object-fit:cover;
+  object-position:60% 70%;
+  /* Keep the sharp ripples visible over the orange surface. */
+  filter:grayscale(1) contrast(2.4) brightness(.8);
+  opacity:.62;
+  mix-blend-mode:screen;
+  z-index:-1;
+}
+.contact-water:not([src]) { display:none; }
+
+@keyframes project-enter {
+  from { transform:translateX(var(--project-offset)); opacity:.82; }
+  to { transform:none; opacity:1; }
+}
+@keyframes service-word-enter {
+  from { transform:translateY(.16em); opacity:.45; }
+  to { transform:none; opacity:1; }
+}
+@keyframes offer-enter {
+  from { transform:translateY(1.3rem); opacity:0; }
+  to { transform:none; opacity:1; }
+}
+@supports (animation-timeline:view()) {
+  @media (prefers-reduced-motion:no-preference) {
+    .portfolio-home .identity-feature {
+      animation:project-enter auto var(--work-scroll-ease) both;
+      animation-timeline:view();
+      animation-range:entry 0% cover 96%;
+    }
+    #services-heading { view-timeline:--service-heading block; }
+    #services-heading > span {
+      animation:service-word-enter auto var(--work-scroll-ease) both;
+      animation-timeline:--service-heading;
+      animation-range:cover calc(var(--word) * 15%) cover calc(25% + var(--word) * 15%);
+    }
+    .offer {
+      animation:offer-enter auto var(--work-scroll-ease) both;
+      animation-timeline:view();
+      animation-range:entry 0% cover 58%;
+    }
+    .offer + .offer { animation-range:entry 0% cover 42%; }
+    @media (min-width:741px) {
+      /* Both desktop cards share one timeline so their entrances cannot overlap. */
+      .offer-grid { view-timeline:--service-offers block; }
+      .offer {
+        animation-timeline:--service-offers;
+        animation-range:cover 4% cover 36%;
+      }
+      .offer + .offer { animation-range:cover 39% cover 72%; }
+    }
+    .portfolio-home .identity-feature:focus-within,.offer-grid:focus-within .offer { animation:none; }
+  }
+}
+@media (max-width:760px) {
+  .portfolio-home .identity-feature { --project-offset:-1.5rem; }
+  .portfolio-home .sunday-feature { --project-offset:1.5rem; }
+}
+@media (prefers-reduced-motion:reduce) { .contact-water { display:none; } }
+
+/* Warm glass borrows the ivory and citrus already used in the portfolio. */
+.portfolio-home .nav {
+  padding:.45rem .6rem .45rem 1rem;
+  border:1px solid #ad78523b;
+  border-radius:2rem;
+  background:#fff6ebf5;
+  box-shadow:inset 0 1px 0 #fff9,0 5px 18px #5f32100c;
+}
+.portfolio-home :is(.nav-contact,.button.dark) {
+  color:#fff9f0;
+  border:1px solid #733616;
+  background:#893b16;
+  background-image:linear-gradient(165deg,#fff5dc26,transparent 62%);
+  box-shadow:inset 0 1px 0 #fff3,0 3px 8px #3a1f0f19;
+}
+.portfolio-home :is(.nav-contact,.button.dark):hover { background-color:#703011; }
+.portfolio-home .offer {
+  background:#fff9f1f0;
+  border:1px solid #ad78524d;
+  box-shadow:inset 0 1px 0 #fff9,0 6px 20px #5f32100d;
+}
+.portfolio-home .offer:first-child { background:#f9e9d9ef; }
+@supports (backdrop-filter:blur(8px)) or (-webkit-backdrop-filter:blur(8px)) {
+  .portfolio-home .nav {
+    background:#fff6ebd9;
+    -webkit-backdrop-filter:blur(12px);
+    backdrop-filter:blur(12px);
+  }
+  .portfolio-home .offer {
+    background:#fff9f1ce;
+    -webkit-backdrop-filter:blur(8px);
+    backdrop-filter:blur(8px);
+  }
+  .portfolio-home .offer:first-child { background:#f9e9d9cf; }
+}
+@media (max-width:700px) {
+  .portfolio-home .nav { padding:.3rem .45rem .3rem .75rem; }
+}
+@media (prefers-reduced-transparency:reduce) {
+  .portfolio-home .nav,.portfolio-home .offer,.portfolio-home .offer:first-child {
+    background:#fff4e7;
+    -webkit-backdrop-filter:none;
+    backdrop-filter:none;
+  }
+}
+
+/* Move just the label so the pointer target and disclosure marker stay put. */
+.portfolio-home .interaction-label { display:inline-block; max-width:100%; }
+.portfolio-home .faq-list summary { cursor:pointer; }
+@media (prefers-reduced-motion:no-preference) {
+  .portfolio-home .interaction-label { transition:transform 145ms var(--ui-out); }
+  .portfolio-home :is(summary,a):active > .interaction-label { transform:scale(.98); }
+}
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  .portfolio-home :is(summary,a):hover:not(:active) > .interaction-label {
+    transform:translateY(-2px) scale(1.015);
+    transform-origin:left center;
+  }
+}
+
+/* Bring the contact surface forward as a single piece. */
+@keyframes contact-arrive {
+  from { transform:perspective(1200px) translateY(18px) rotateX(9deg) scale(.97); }
+  to { transform:perspective(1200px) translateY(0) rotateX(0deg) scale(1); }
+}
+@supports (animation-timeline:view()) {
+  @media (prefers-reduced-motion:no-preference) {
+    .portfolio-home .contact {
+      transform-origin:center bottom;
+      animation:contact-arrive auto var(--work-scroll-ease) both;
+      animation-timeline:view();
+      animation-range:entry 0% cover 60%;
+    }
+    .portfolio-home .contact:focus-within { animation:none; }
+  }
+}
+
+/* Reserve the full title's footprint while a visual copy types over it. */
+#about-title.is-typing { display:grid; }
+#about-title.is-typing > span { grid-area:1 / 1; }
+#about-title.is-typing .about-title-original { opacity:0; }
+.about-title-typed::after {
+  content:"";
+  display:inline-block;
+  width:.048em;
+  height:.8em;
+  margin-left:.085em;
+  vertical-align:-.045em;
+  border-radius:.024em;
+  background:#a94d19;
+}
+#about-title.typing-complete .about-title-typed::after { opacity:0; }
+#about-title.typing-complete.typing-in-view .about-title-typed::after {
+  animation:about-caret-blink 1.2s steps(1,end) infinite;
+}
+@keyframes about-caret-blink {
+  0% { opacity:1; }
+  50% { opacity:0; }
+}
+@media (prefers-reduced-motion:reduce) {
+  #about-title.is-typing .about-title-original { opacity:1; }
+  #about-title .about-title-typed { display:none; }
+}
+
+/* Direct navigation lands on a fully upright contact surface. */
+.portfolio-home .contact { scroll-margin-top:1rem; }
+.portfolio-home .contact:target { animation:none; }
+.contact-layout form button:disabled { cursor:wait; opacity:.7; }
+
+.portfolio-home .faq { padding-bottom:clamp(1.75rem,3.5vw,3rem); }

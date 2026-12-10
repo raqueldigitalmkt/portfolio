@@ -13,3 +13,36 @@
 
 .sunday .sunday-scope>.case-copy{display:grid;grid-template-columns:1fr 1fr;column-gap:7%;max-width:none}.sunday .sunday-scope .case-copy>.eyebrow,.sunday .sunday-scope .case-copy>h2,.sunday .sunday-scope .case-copy>p{grid-column:1}.sunday .sunday-scope .case-scope{grid-column:2;grid-row:1/4;align-self:center;max-width:none;margin:0}.sunday .sunday-scope .case-scope li{max-width:none}
 @media(max-width:700px){.sunday .sunday-scope>.case-copy{display:block}.sunday .sunday-scope .case-scope{margin-top:22px}}
+
+/* The updated profile reads from the bio to the feed as its frame enters. */
+@keyframes profile-feed-reveal {
+  from { clip-path:inset(0 0 46% 0); }
+  to { clip-path:inset(0); }
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .case-body .profile-makeover.case-reveal { animation:none; }
+    .profile-updated .art-crop {
+      view-timeline:--profile-frame block;
+      animation:profile-feed-reveal auto var(--work-scroll-ease) both;
+      animation-timeline:--profile-frame;
+      animation-range:entry 0% cover 65%;
+    }
+  }
+}
+
+.case-proof-link {
+  display:inline-flex;
+  align-items:center;
+  min-height:44px;
+  text-decoration:underline;
+  text-underline-offset:.22em;
+}
+.sunday-landing > img {
+  display:block;
+  width:100%;
+  height:auto;
+  border-radius:1rem;
+  border:1px solid #273c521c;
+}
