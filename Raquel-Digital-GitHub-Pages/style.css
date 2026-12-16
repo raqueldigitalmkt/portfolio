@@ -196,12 +196,30 @@ dialog[open]{animation:dialog-enter .22s cubic-bezier(.2,.7,.3,1)}@keyframes dia
 .contact-layout form textarea { resize:vertical; }
 .contact-layout form .button { justify-self:start; }
 .contact-layout .brief-note, .contact-layout #form-status { margin:0; font-size:.875rem; }
+.contact-layout #form-status[data-state] {
+  padding:.75rem 1rem;
+  line-height:1.55;
+  color:#3a1f0f;
+  background:#f7e8da;
+  border:1px solid #3a1f0f26;
+  border-radius:.625rem;
+}
+.contact-layout #form-status[data-state="error"] { border-color:#9e451c; }
+.contact-layout #form-status strong { display:block; }
+.contact-layout #form-status a { color:#893811; }
 .identity-feature .eyebrow { font-size:.75rem; }
 :where(a,button,summary,input,select,textarea):focus-visible { outline:2px solid currentColor; outline-offset:4px; }
 :where(button,.button,summary) { transition:transform 140ms var(--ui-out); }
 :is(button,.button,summary):active { scale:.98; }
 dialog[open] { animation:dialog-enter 220ms var(--ui-out); }
 @media(max-width:740px) { .offer-grid,.contact-layout,.brief-row { grid-template-columns:1fr; } }
+@media (min-width:741px) and (max-width:979px) { .offer-grid { grid-template-columns:1fr; } }
+@media (min-width:980px) { .offer-grid { grid-template-columns:minmax(0,1.14fr) repeat(2,minmax(0,1fr)); gap:clamp(1rem,2.4vw,2.5rem); } }
+@media (min-width:980px) and (max-width:1199px) {
+  .offer { padding:1.5rem; }
+  .offer h3 { font-size:1.75rem; }
+  .offer .offer-cta { padding-inline:1rem; }
+}
 @media(prefers-reduced-motion:reduce) { :where(button,.button,summary):active { scale:1; } }
 /* Bring the botanical band into the first scroll on both screen sizes. */
 .hero-graphic { min-height:0; }
@@ -313,6 +331,7 @@ dialog[open] { animation:dialog-enter 220ms var(--ui-out); }
 .portfolio-home .contact-layout form .button { min-height:44px; }
 @media (max-width:420px) {
   .portfolio-home .portfolio-hero h1 { font-size:clamp(2.25rem,10.8vw,2.65rem); }
+  .portfolio-home .portfolio-hero { gap:1rem; }
 }
 
 /* The portrait anchors the section while the brand pattern opens behind it. */
@@ -453,16 +472,19 @@ dialog[open] { animation:dialog-enter 220ms var(--ui-out); }
       animation-range:entry 0% cover 58%;
     }
     .offer + .offer { animation-range:entry 0% cover 42%; }
-    @media (min-width:741px) {
-      /* Both desktop cards share one timeline so their entrances cannot overlap. */
+    @media (min-width:980px) {
+      /* Stagger the cards in reading order, starting with Brand Refresh. */
       .offer-grid { view-timeline:--service-offers block; }
       .offer {
         animation-timeline:--service-offers;
-        animation-range:cover 4% cover 36%;
+        animation-range:cover 2% cover 19%;
       }
-      .offer + .offer { animation-range:cover 39% cover 72%; }
+      .offer:nth-child(2) { animation-range:cover 19% cover 36%; }
+      .offer:nth-child(3) { animation-range:cover 36% cover 53%; }
     }
-    .portfolio-home .identity-feature:focus-within,.offer-grid:focus-within .offer { animation:none; }
+    .portfolio-home .identity-feature:focus-within,
+    .offer-grid:focus-within .offer,
+    #services:target :is(.offer,#services-heading > span) { animation:none; }
   }
 }
 @media (max-width:760px) {

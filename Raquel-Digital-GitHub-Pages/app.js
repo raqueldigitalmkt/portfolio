@@ -16,8 +16,24 @@ const submitEnquiry = enquiry.querySelector('[type="submit"]');
 const enquiryStatus = document.querySelector('#form-status');
 const endpoint = /^https:\/\//i.test(config.enquiryEndpoint || '') ? config.enquiryEndpoint : '';
 const submitLabel = endpoint ? 'Submit project enquiry' : 'Prepare enquiry email';
+const briefNote = enquiry.querySelector('.brief-note');
 
-if (endpoint) enquiry.querySelector('.brief-note').textContent = 'I’ll review your brief and reply by email.';
+if (endpoint) briefNote.textContent = 'I’ll review your brief and reply by email.';
+
+function showEnquiryFeedback(state, title, detail = '') {
+  const heading = document.createElement('strong');
+  heading.textContent = title;
+  enquiryStatus.dataset.state = state;
+  enquiryStatus.replaceChildren(heading, detail);
+  briefNote.hidden = true;
+
+  if (state === 'error' && emailReady) {
+    const emailLink = document.createElement('a');
+    emailLink.href = `mailto:${config.email}`;
+    emailLink.textContent = 'Email me directly';
+    enquiryStatus.append(' ', emailLink, '.');
+  }
+}
 
 document.querySelectorAll('[data-enquiry]').forEach(link => link.addEventListener('click', () => {
   enquiry.elements.service.value = link.dataset.enquiry;
@@ -29,7 +45,7 @@ enquiry.addEventListener('submit', async event => {
   if (endpoint) {
     submitEnquiry.disabled = true;
     submitEnquiry.textContent = 'Sending…';
-    enquiryStatus.textContent = 'Sending your project enquiry…';
+    showEnquiryFeedback('sending', 'Sending your enquiry…');
     try {
       const response = await fetch(endpoint, {
         method: 'POST',
@@ -39,9 +55,9 @@ enquiry.addEventListener('submit', async event => {
       });
       if (!response.ok) throw new Error('Enquiry failed');
       enquiry.reset();
-      enquiryStatus.textContent = 'Thanks. Your project enquiry was received. I’ll reply by email.';
+      showEnquiryFeedback('success', 'Enquiry received', 'I’ll review your brief and reply by email.');
     } catch {
-      enquiryStatus.textContent = 'I couldn’t confirm receipt. Your details are still here. Try again or email me directly.';
+      showEnquiryFeedback('error', 'Delivery unconfirmed', 'Your details are still here. You can try again.');
     } finally {
       submitEnquiry.disabled = false;
       submitEnquiry.textContent = submitLabel;
